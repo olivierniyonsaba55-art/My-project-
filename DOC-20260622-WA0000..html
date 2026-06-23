@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegacyAI — Live Forever in Wisdom</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #050914;
+    --deep: #0A1628;
+    --indigo: #0D1B3E;
+    --violet: #7B2FBE;
+    --violet-glow: #9B4FDE;
+    --cyan: #00F5D4;
+    --cyan-dim: #00C4AA;
+    --amber: #FFB347;
+    --lavender: #C3B1E1;
+    --ghost: rgba(195,177,225,0.08);
+    --glass: rgba(13,27,62,0.55);
+    --glass-border: rgba(123,47,190,0.25);
+    --text: #E8E4F0;
+    --muted: rgba(232,228,240,0.55);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--void);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── CANVAS ── */
+  #starCanvas {
+    position: fixed; inset: 0;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(5,9,20,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--cyan), var(--violet-glow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 0.08em;
+  }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.85rem; letter-spacing: 0.06em;
+    text-transform: uppercase; font-weight: 500;
+    transition: color 0.3s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--violet), var(--violet-glow));
+    color: white; border: none; padding: 0.6rem 1.6rem;
+    border-radius: 50px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.04em;
+    box-shadow: 0 0 20px rgba(123,47,190,0.4);
+    transition: all 0.3s;
+  }
+  .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 0 35px rgba(123,47,190,0.6); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ── HOME ── */
+  #home {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8rem 2rem 4rem;
+    text-align: center;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.2em;
+    color: var(--cyan); text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 900; line-height: 1.05;
+    letter-spacing: 0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+  }
+  h1 .accent {
+    background: linear-gradient(135deg, var(--cyan), var(--violet-glow), var(--amber));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    max-width: 600px; font-size: 1.1rem;
+    color: var(--muted); line-height: 1.8;
+    margin: 0 auto 3rem;
+    opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--violet), var(--violet-glow));
+    color: white; border: none; padding: 1rem 2.4rem;
+    border-radius: 50px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.03em;
+    box-shadow: 0 0 30px rgba(123,47,190,0.5);
+    transition: all 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(123,47,190,0.7); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--cyan); border: 1.5px solid rgba(0,245,212,0.4);
+    padding: 1rem 2.4rem; border-radius: 50px;
+    font-size: 1rem; font-weight: 500; cursor: pointer;
+    transition: all 0.3s; letter-spacing: 0.03em;
+  }
+  .btn-ghost:hover { background: rgba(0,245,212,0.08); border-color: var(--cyan); }
+
+  /* ── ORB ── */
+  .orb-container {
+    width: 320px; height: 320px; position: relative;
+    margin: 4rem auto 0;
+    opacity: 0; animation: fadeUp 0.8s 1s forwards;
+  }
+  .orb-canvas { width: 100%; height: 100%; }
+
+  /* ── FEATURES ── */
+  .features {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem; max-width: 1000px; margin: 5rem auto 0; padding: 0 2rem;
+    opacity: 0; animation: fadeUp 0.8s 1.2s forwards;
+  }
+  .feature-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 1.2rem; padding: 2rem;
+    backdrop-filter: blur(20px);
+    transition: all 0.4s;
+  }
+  .feature-card:hover {
+    border-color: rgba(0,245,212,0.3);
+    box-shadow: 0 0 30px rgba(0,245,212,0.08);
+    transform: translateY(-4px);
+  }
+  .feature-icon {
+    font-size: 2rem; margin-bottom: 1rem;
+    display: block;
+  }
+  .feature-card h3 {
+    font-family: 'Cinzel', serif; font-size: 1rem;
+    font-weight: 600; margin-bottom: 0.6rem;
+    color: var(--lavender);
+  }
+  .feature-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+  /* ── CREATE MENTOR SCREEN ── */
+  #create {
+    min-height: 100vh; padding: 7rem 2rem 4rem;
+    max-width: 800px; margin: 0 auto;
+  }
+  .screen-header { text-align: center; margin-bottom: 3rem; }
+  .screen-header h2 {
+    font-family: 'Cinzel', serif; font-size: 2.4rem;
+    font-weight: 700; margin-bottom: 0.8rem;
+  }
+  .screen-header p { color: var(--muted); font-size: 1rem; line-height: 1.7; }
+
+  .upload-zone {
+    background: var(--glass); border: 2px dashed var(--glass-border);
+    border-radius: 1.5rem; padding: 3rem 2rem;
+    text-align: center; cursor: pointer;
+    transition: all 0.4s; margin-bottom: 2rem;
+    backdrop-filter: blur(20px);
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--cyan);
+    background: rgba(0,245,212,0.05);
+    box-shadow: 0 0 40px rgba(0,245,212,0.1);
+  }
+  .upload-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+  .upload-zone h3 { font-family: 'Cinzel', serif; margin-bottom: 0.5rem; }
+  .upload-zone p { color: var(--muted); font-size: 0.9rem; }
+
+  .form-group { margin-bottom: 1.5rem; }
+  .form-group label {
+    display: block; font-size: 0.8rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--lavender); margin-bottom: 0.6rem;
+  }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; background: var(--glass);
+    border: 1px solid var(--glass-border); border-radius: 0.8rem;
+    padding: 0.9rem 1.2rem; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 0.95rem;
+    outline: none; transition: all 0.3s;
+    backdrop-filter: blur(20px);
+    resize: vertical;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,245,212,0.1);
+  }
+  .form-group select option { background: var(--deep); }
+  .form-group textarea { min-height: 120px; }
+
+  .voice-recorder {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 1rem; padding: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.5rem; backdrop-filter: blur(20px);
+  }
+  .rec-btn {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #ff4757, #ff6b81);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; transition: all 0.3s; flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(255,71,87,0.4);
+  }
+  .rec-btn:hover { transform: scale(1.08); }
+  .rec-btn.recording { animation: pulse-rec 1s infinite; }
+  @keyframes pulse-rec {
+    0%,100% { box-shadow: 0 0 20px rgba(255,71,87,0.4); }
+    50% { box-shadow: 0 0 40px rgba(255,71,87,0.8); }
+  }
+  .rec-info h4 { font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .rec-info p { font-size: 0.8rem; color: var(--muted); }
+  .rec-timer {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--cyan); margin-left: auto; font-size: 0.9rem;
+  }
+
+  /* ── PROCESSING ── */
+  #processing {
+    min-height: 100vh; padding: 8rem 2rem 4rem;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .proc-orb {
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, var(--violet-glow), var(--indigo), var(--void));
+    border: 1px solid rgba(123,47,190,0.4);
+    margin: 0 auto 3rem;
+    box-shadow: 0 0 60px rgba(123,47,190,0.5), 0 0 120px rgba(0,245,212,0.15);
+    animation: breathe 3s ease-in-out infinite;
+    position: relative; overflow: hidden;
+  }
+  .proc-orb::before {
+    content: ''; position: absolute; inset: -50%;
+    background: conic-gradient(from 0deg, transparent, rgba(0,245,212,0.3), transparent);
+    animation: spin 4s linear infinite;
+  }
+  @keyframes breathe {
+    0%,100% { transform: scale(1); box-shadow: 0 0 60px rgba(123,47,190,0.5), 0 0 120px rgba(0,245,212,0.15); }
+    50% { transform: scale(1.05); box-shadow: 0 0 90px rgba(123,47,190,0.7), 0 0 180px rgba(0,245,212,0.2); }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .proc-steps { max-width: 420px; text-align: left; margin: 2rem auto; }
+  .proc-step {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.8rem 0; border-bottom: 1px solid var(--ghost);
+    font-size: 0.9rem;
+  }
+  .step-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--glass-border); flex-shrink: 0;
+    transition: all 0.5s;
+  }
+  .step-dot.done { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  .step-dot.active { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .proc-bar-wrap {
+    width: 300px; height: 4px; background: var(--ghost);
+    border-radius: 99px; overflow: hidden; margin: 2rem auto;
+  }
+  .proc-bar {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--violet), var(--cyan));
+    width: 0%; transition: width 0.5s ease;
+  }
+
+  /* ── CHAT ── */
+  #chat {
+    min-height: 100vh; padding: 5.5rem 0 0;
+    display: flex; flex-direction: column;
+    max-height: 100vh;
+  }
+  .chat-layout {
+    display: flex; flex: 1;
+    max-height: calc(100vh - 5.5rem);
+  }
+  .mentor-sidebar {
+    width: 280px; flex-shrink: 0;
+    background: rgba(10,22,40,0.8);
+    border-right: 1px solid var(--glass-border);
+    padding: 2rem 1.5rem;
+    backdrop-filter: blur(20px);
+    overflow-y: auto;
+  }
+  .mentor-avatar-wrap {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, var(--violet-glow), var(--indigo));
+    margin: 0 auto 1.2rem;
+    border: 2px solid rgba(0,245,212,0.4);
+    box-shadow: 0 0 30px rgba(123,47,190,0.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .mentor-name {
+    font-family: 'Cinzel', serif; font-size: 1.1rem;
+    text-align: center; margin-bottom: 0.3rem;
+  }
+  .mentor-role {
+    font-size: 0.78rem; color: var(--cyan);
+    text-align: center; text-transform: uppercase;
+    letter-spacing: 0.1em; font-weight: 500; margin-bottom: 1.5rem;
+  }
+  .mentor-bio {
+    font-size: 0.82rem; color: var(--muted); line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .mentor-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag {
+    background: var(--ghost); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 0.2rem 0.7rem;
+    font-size: 0.72rem; color: var(--lavender);
+  }
+  .sidebar-divider {
+    border: none; border-top: 1px solid var(--glass-border);
+    margin: 1.5rem 0;
+  }
+  .suggested-qs h4 {
+    font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.8rem;
+  }
+  .q-chip {
+    background: var(--ghost); border: 1px solid var(--glass-border);
+    border-radius: 0.6rem; padding: 0.5rem 0.8rem;
+    font-size: 0.8rem; color: var(--lavender);
+    cursor: pointer; margin-bottom: 0.5rem;
+    display: block; transition: all 0.3s;
+    line-height: 1.4;
+  }
+  .q-chip:hover {
+    border-color: var(--cyan);
+    color: var(--cyan); background: rgba(0,245,212,0.05);
+  }
+
+  .chat-main {
+    flex: 1; display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .chat-messages {
+    flex: 1; overflow-y: auto;
+    padding: 2rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+    scroll-behavior: smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 99px; }
+
+  .msg { display: flex; gap: 0.8rem; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 0.9rem;
+  }
+  .msg-avatar.mentor-av {
+    background: radial-gradient(circle at 40% 40%, var(--violet-glow), var(--indigo));
+    border: 1px solid rgba(0,245,212,0.3);
+  }
+  .msg-avatar.user-av {
+    background: linear-gradient(135deg, #2a2a5a, #3a1a6a);
+    border: 1px solid var(--glass-border);
+  }
+  .msg-bubble {
+    max-width: 70%; background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 1.2rem; padding: 1rem 1.2rem;
+    backdrop-filter: blur(20px);
+    font-size: 0.92rem; line-height: 1.7;
+  }
+  .msg.user .msg-bubble {
+    background: rgba(123,47,190,0.2);
+    border-color: rgba(123,47,190,0.3);
+  }
+  .msg-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; color: var(--muted);
+    margin-top: 0.3rem;
+  }
+  .msg.user .msg-meta { text-align: right; }
+
+  .typing-indicator { display: flex; gap: 4px; align-items: center; padding: 0.3rem 0; }
+  .typing-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+    animation: typing 1.2s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%,100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  .chat-input-bar {
+    padding: 1.2rem 2rem;
+    background: rgba(10,22,40,0.9);
+    border-top: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    display: flex; gap: 0.8rem; align-items: flex-end;
+  }
+  .chat-input-bar textarea {
+    flex: 1; background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 1rem; padding: 0.9rem 1.2rem;
+    color: var(--text); font-family: 'Inter', sans-serif;
+    font-size: 0.92rem; outline: none; resize: none;
+    max-height: 120px; transition: all 0.3s;
+    min-height: 44px;
+  }
+  .chat-input-bar textarea:focus { border-color: var(--cyan); }
+  .send-btn {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--violet), var(--cyan-dim));
+    border: none; cursor: pointer; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 20px rgba(123,47,190,0.4);
+    transition: all 0.3s; flex-shrink: 0;
+  }
+  .send-btn:hover { transform: scale(1.08); box-shadow: 0 0 30px rgba(123,47,190,0.6); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── NOTIFICATION ── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    background: var(--glass); border: 1px solid var(--cyan);
+    border-radius: 0.8rem; padding: 0.8rem 1.6rem;
+    font-size: 0.88rem; color: var(--cyan);
+    backdrop-filter: blur(20px); z-index: 999;
+    box-shadow: 0 0 30px rgba(0,245,212,0.2);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── DEMO BANNER ── */
+  .demo-banner {
+    background: rgba(0,245,212,0.06);
+    border: 1px solid rgba(0,245,212,0.2);
+    border-radius: 0.8rem; padding: 0.8rem 1.2rem;
+    margin-bottom: 1.5rem; font-size: 0.82rem;
+    color: var(--cyan); text-align: center;
+  }
+  .demo-banner strong { color: var(--amber); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { display: none; }
+    .chat-layout { flex-direction: column; }
+    .mentor-sidebar { width: 100%; max-height: 200px; padding: 1rem; }
+    .mentor-avatar-wrap { width: 60px; height: 60px; font-size: 1.5rem; }
+    h1 { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+
+<nav>
+  <div class="nav-logo">Legacy<span style="color:var(--cyan)">AI</span></div>
+  <div class="nav-links">
+    <a onclick="showScreen('home')">Home</a>
+    <a onclick="showScreen('create')">Create Mentor</a>
+    <a onclick="tryDemo()">Try Demo</a>
+  </div>
+  <button class="nav-cta" onclick="showScreen('create')">Begin Your Legacy</button>
+</nav>
+
+<!-- ══ HOME ══ -->
+<div id="home" class="screen active">
+  <div class="eyebrow">✦ The Future of Human Memory</div>
+  <h1>Your wisdom<br>lives <span class="accent">forever.</span></h1>
+  <p class="hero-sub">
+    LegacyAI transforms your memories, stories, and life lessons into an
+    interactive AI mentor — so your voice can guide future generations long after you're gone.
+  </p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="showScreen('create')">Create Your Mentor</button>
+    <button class="btn-ghost" onclick="tryDemo()">✦ Try the Demo</button>
+  </div>
+
+  <div class="orb-container">
+    <canvas class="orb-canvas" id="orbCanvas" width="320" height="320"></canvas>
+  </div>
+
+  <div class="features">
+    <div class="feature-card">
+      <span class="feature-icon">🧬</span>
+      <h3>Memory Encoding</h3>
+      <p>Upload text, voice, video, or journal entries. AI distills your essence into a unique mentor model.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">♾️</span>
+      <h3>Eternal Conversations</h3>
+      <p>Future generations can ask questions and receive wisdom in your authentic voice and perspective.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔐</span>
+      <h3>Private by Design</h3>
+      <p>Your memories are encrypted end-to-end. You control who can access your legacy, and when.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💠</span>
+      <h3>Living & Growing</h3>
+      <p>Add new memories over time. Your mentor deepens with every story you share, year after year.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CREATE ══ -->
+<div id="create" class="screen">
+  <div class="screen-header">
+    <h2>Create Your <span style="background:linear-gradient(135deg,var(--cyan),var(--violet-glow));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Mentor</span></h2>
+    <p>Share your stories, values, and wisdom. We'll shape them into a digital legacy that endures.</p>
+  </div>
+
+  <div class="upload-zone" id="dropZone" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)" onclick="document.getElementById('fileInput').click()">
+    <input type="file" id="fileInput" style="display:none" accept=".txt,.pdf,.mp3,.mp4,.wav" multiple onchange="handleFiles(this.files)">
+    <span class="upload-icon">📂</span>
+    <h3>Drop your memories here</h3>
+    <p>Text files, audio recordings, PDFs — anything that holds your story</p>
+    <p style="color:var(--cyan);margin-top:0.5rem;font-size:0.8rem;">Or click to browse</p>
+  </div>
+
+  <div class="form-group">
+    <label>Mentor Name</label>
+    <input type="text" id="mentorName" placeholder="e.g. Grandma Rose, Dad, Dr. Chen..." value="">
+  </div>
+
+  <div class="form-group">
+    <label>Relationship to you</label>
+    <select id="relationship">
+      <option value="">Select relationship...</option>
+      <option>Myself (personal legacy)</option>
+      <option>Parent / Grandparent</option>
+      <option>Mentor / Teacher</option>
+      <option>Historical figure (research)</option>
+      <option>Colleague / Friend</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Core Life Story</label>
+    <textarea id="lifeStory" placeholder="Share the defining chapters of this person's life — their struggles, triumphs, values, and the wisdom they wish to pass on..."></textarea>
+  </div>
+
+  <div class="voice-recorder">
+    <button class="rec-btn" id="recBtn" onclick="toggleRecording()">🎙️</button>
+    <div class="rec-info">
+      <h4>Voice Recording</h4>
+      <p id="recStatus">Press to record a personal message in their voice</p>
+    </div>
+    <span class="rec-timer" id="recTimer" style="display:none">00:00</span>
+  </div>
+
+  <div class="form-group">
+    <label>Wisdom & Values to Preserve</label>
+    <textarea id="wisdomText" placeholder="What are the core beliefs, lessons, and advice this person would want to share? What questions should they be able to answer?"></textarea>
+  </div>
+
+  <div style="text-align:center;margin-top:2.5rem;">
+    <button class="btn-primary" onclick="startProcessing()" style="font-size:1.05rem;padding:1.1rem 3rem;">
+      ✦ Forge the Legacy
+    </button>
+  </div>
+</div>
+
+<!-- ══ PROCESSING ══ -->
+<div id="processing" class="screen">
+  <p class="eyebrow">AI is at work</p>
+  <h2 style="font-family:'Cinzel',serif;font-size:2rem;margin-bottom:0.5rem">Forging your legacy...</h2>
+  <p style="color:var(--muted);margin-bottom:2rem;font-size:0.95rem">This usually takes under a minute</p>
+
+  <div class="proc-orb" id="procOrb"></div>
+
+  <div class="proc-bar-wrap">
+    <div class="proc-bar" id="procBar"></div>
+  </div>
+
+  <div class="proc-steps" id="procSteps">
+    <div class="proc-step"><div class="step-dot" id="s0"></div><span>Analyzing memories and life stories</span></div>
+    <div class="proc-step"><div class="step-dot" id="s1"></div><span>Extracting personality traits and values</span></div>
+    <div class="proc-step"><div class="step-dot" id="s2"></div><span>Building the knowledge graph</span></div>
+    <div class="proc-step"><div class="step-dot" id="s3"></div><span>Training conversational voice model</span></div>
+    <div class="proc-step"><div class="step-dot" id="s4"></div><span>Final calibration and testing</span></div>
+  </div>
+</div>
+
+<!-- ══ CHAT ══ -->
+<div id="chat" class="screen">
+  <div class="chat-layout">
+    <div class="mentor-sidebar">
+      <div class="mentor-avatar-wrap" id="chatAvatar">👴</div>
+      <div class="mentor-name" id="chatMentorName">Dr. James Chen</div>
+      <div class="mentor-role" id="chatMentorRole">Physicist · Philosopher · Father</div>
+      <p class="mentor-bio" id="chatMentorBio">Spent 40 years pushing the boundaries of quantum mechanics at MIT. A man who found poetry in equations, and believed that curiosity is the only real immortality.</p>
+      <div class="mentor-tags" id="chatMentorTags">
+        <span class="tag">Science</span>
+        <span class="tag">Parenting</span>
+        <span class="tag">Resilience</span>
+        <span class="tag">Philosophy</span>
+        <span class="tag">Teaching</span>
+      </div>
+      <hr class="sidebar-divider">
+      <div class="suggested-qs">
+        <h4>Ask about</h4>
+        <a class="q-chip" onclick="askSuggested(this)">What was your greatest failure?</a>
+        <a class="q-chip" onclick="askSuggested(this)">How did you balance work and family?</a>
+        <a class="q-chip" onclick="askSuggested(this)">What advice would you give your younger self?</a>
+        <a class="q-chip" onclick="askSuggested(this)">What do you believe happens after we die?</a>
+      </div>
+    </div>
+
+    <div class="chat-main">
+      <div class="chat-messages" id="chatMessages">
+        <div class="demo-banner">
+          ✦ You're chatting with the <strong>Demo Mentor: Dr. James Chen</strong> — powered by LegacyAI
+        </div>
+      </div>
+      <div class="chat-input-bar">
+        <textarea id="chatInput" placeholder="Ask your mentor anything..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+          oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ STAR FIELD ══
+const canvas = document.getElementById('starCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [], mouseX = 0, mouseY = 0;
+
+function initCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  stars = Array.from({length: 200}, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: Math.random() * 1.5 + 0.2,
+    a: Math.random(), da: (Math.random() - 0.5) * 0.008,
+    vx: (Math.random() - 0.5) * 0.1, vy: (Math.random() - 0.5) * 0.1,
+    hue: Math.random() > 0.85 ? 180 : 260
+  }));
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, W, H);
+  const parallaxX = (mouseX - W/2) * 0.01;
+  const parallaxY = (mouseY - H/2) * 0.01;
+  stars.forEach(s => {
+    s.a += s.da;
+    if (s.a < 0 || s.a > 1) s.da *= -1;
+    s.x = (s.x + s.vx + parallaxX * 0.02 + W) % W;
+    s.y = (s.y + s.vy + parallaxY * 0.02 + H) % H;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${s.hue}, 70%, 80%, ${s.a * 0.8})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+window.addEventListener('resize', initCanvas);
+initCanvas(); drawStars();
+
+// ══ MENTOR ORB ══
+const orbCanvas = document.getElementById('orbCanvas');
+const oCtx = orbCanvas ? orbCanvas.getContext('2d') : null;
+let orbT = 0;
+function drawOrb() {
+  if (!oCtx) return;
+  const w = orbCanvas.width, h = orbCanvas.height, cx = w/2, cy = h/2, r = 110;
+  oCtx.clearRect(0, 0, w, h);
+  orbT += 0.012;
+
+  // Glow rings
+  for (let i = 3; i > 0; i--) {
+    const grd = oCtx.createRadialGradient(cx, cy, r*0.3, cx, cy, r*i*0.55);
+    grd.addColorStop(0, 'rgba(123,47,190,0)');
+    grd.addColorStop(0.6, `rgba(123,47,190,${0.04*i})`);
+    grd.addColorStop(1, 'rgba(0,245,212,0)');
+    oCtx.beginPath(); oCtx.arc(cx, cy, r*i*0.55, 0, Math.PI*2);
+    oCtx.fillStyle = grd; oCtx.fill();
+  }
+
+  // Core sphere
+  const sphereGrd = oCtx.createRadialGradient(cx-30, cy-30, 10, cx, cy, r);
+  sphereGrd.addColorStop(0, 'rgba(200,180,255,0.9)');
+  sphereGrd.addColorStop(0.3, 'rgba(123,47,190,0.85)');
+  sphereGrd.addColorStop(0.7, 'rgba(13,27,62,0.9)');
+  sphereGrd.addColorStop(1, 'rgba(5,9,20,0.95)');
+  oCtx.beginPath(); oCtx.arc(cx, cy, r, 0, Math.PI*2);
+  oCtx.fillStyle = sphereGrd; oCtx.fill();
+
+  // Constellation dots
+  const nodeCount = 18;
+  const nodes = Array.from({length: nodeCount}, (_, i) => {
+    const angle = (i / nodeCount) * Math.PI * 2 + orbT * 0.3;
+    const drift = Math.sin(orbT + i) * 0.15;
+    const rad = r * (0.4 + drift * 0.4);
+    const tilt = Math.sin(orbT * 0.5 + i * 0.4) * 0.3;
+    return {
+      x: cx + Math.cos(angle) * rad * Math.cos(tilt),
+      y: cy + Math.sin(angle) * rad * 0.6 + Math.sin(orbT*0.7 + i) * 8,
+      a: 0.5 + drift * 0.5
+    };
+  });
+
+  // Edges
+  nodes.forEach((n, i) => {
+    const next = nodes[(i + 3) % nodeCount];
+    oCtx.beginPath();
+    oCtx.moveTo(n.x, n.y); oCtx.lineTo(next.x, next.y);
+    oCtx.strokeStyle = `rgba(0,245,212,${0.12 * n.a})`;
+    oCtx.lineWidth = 0.8; oCtx.stroke();
+  });
+
+  // Nodes
+  nodes.forEach(n => {
+    oCtx.beginPath();
+    oCtx.arc(n.x, n.y, 2.5, 0, Math.PI*2);
+    oCtx.fillStyle = `rgba(0,245,212,${n.a})`;
+    oCtx.fill();
+  });
+
+  // Orbit ring
+  oCtx.beginPath();
+  oCtx.ellipse(cx, cy, r+8, (r+8)*0.25, orbT*0.5, 0, Math.PI*2);
+  oCtx.strokeStyle = 'rgba(0,245,212,0.2)'; oCtx.lineWidth = 1; oCtx.stroke();
+
+  requestAnimationFrame(drawOrb);
+}
+drawOrb();
+
+// ══ SCREENS ══
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ══ DRAG & DROP ══
+let uploadedFiles = [];
+function dragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('drag-over'); }
+function dragLeave(e) { document.getElementById('dropZone').classList.remove('drag-over'); }
+function dropFile(e) {
+  e.preventDefault();
+  dragLeave(e);
+  uploadedFiles = [...e.dataTransfer.files];
+  showToast(`✦ ${uploadedFiles.length} file(s) ready`);
+}
+function handleFiles(files) {
+  uploadedFiles = [...files];
+  showToast(`✦ ${uploadedFiles.length} file(s) ready`);
+}
+
+// ══ RECORDING ══
+let recording = false, recInterval = null, recSecs = 0;
+function toggleRecording() {
+  recording = !recording;
+  const btn = document.getElementById('recBtn');
+  const status = document.getElementById('recStatus');
+  const timer = document.getElementById('recTimer');
+  if (recording) {
+    btn.classList.add('recording'); btn.textContent = '⏹️';
+    status.textContent = 'Recording… speak naturally';
+    timer.style.display = 'block'; recSecs = 0;
+    recInterval = setInterval(() => {
+      recSecs++;
+      const m = String(Math.floor(recSecs/60)).padStart(2,'0');
+      const s = String(recSecs%60).padStart(2,'0');
+      timer.textContent = `${m}:${s}`;
+    }, 1000);
+  } else {
+    btn.classList.remove('recording'); btn.textContent = '🎙️';
+    status.textContent = `Recording saved (${document.getElementById('recTimer').textContent})`;
+    clearInterval(recInterval);
+    showToast('✦ Voice captured');
+  }
+}
+
+// ══ PROCESSING ══
+function startProcessing() {
+  const name = document.getElementById('mentorName').value.trim() || 'Your Mentor';
+  showScreen('processing');
+  const bar = document.getElementById('procBar');
+  const steps = [0,1,2,3,4];
+  let current = 0;
+  const durations = [1200, 1800, 1600, 2200, 1000];
+  let progress = 0;
+
+  function doStep() {
+    if (current > 0) document.getElementById(`s${current-1}`).className = 'step-dot done';
+    if (current < steps.length) {
+      document.getElementById(`s${current}`).className = 'step-dot active';
+      const targetProgress = ((current+1) / steps.length) * 100;
+      const dur = durations[current];
+      const startProgress = progress;
+      const startTime = Date.now();
+      const animBar = () => {
+        const elapsed = Date.now() - startTime;
+        const t = Math.min(elapsed / dur, 1);
+        progress = startProgress + (targetProgress - startProgress) * t;
+        bar.style.width = progress + '%';
+        if (t < 1) requestAnimationFrame(animBar);
+        else { current++; setTimeout(doStep, 200); }
+      };
+      requestAnimationFrame(animBar);
+    } else {
+      document.getElementById(`s${steps.length-1}`).className = 'step-dot done';
+      bar.style.width = '100%';
+      setTimeout(() => launchChat(name), 600);
+    }
+  }
+  doStep();
+}
+
+function launchChat(name) {
+  // Set mentor info
+  document.getElementById('chatMentorName').textContent = name || 'Dr. James Chen';
+  showScreen('chat');
+  chatMessages = []; // Reset
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="demo-banner">
+      ✦ Your mentor <strong>${name}</strong> is ready to speak with you
+    </div>
+  `;
+  addMentorMessage(`Hello. It's good to finally meet you here. I've been given these memories — these fragments of a life — and I carry them now as my own. Ask me anything. What do you most want to know?`);
+}
+
+function tryDemo() {
+  document.getElementById('chatAvatar').textContent = '👴';
+  document.getElementById('chatMentorName').textContent = 'Dr. James Chen';
+  document.getElementById('chatMentorRole').textContent = 'Physicist · Philosopher · Father';
+  document.getElementById('chatMentorBio').textContent = 'Spent 40 years pushing the boundaries of quantum mechanics at MIT. A man who found poetry in equations, and believed that curiosity is the only real immortality.';
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="demo-banner">
+      ✦ You're chatting with the <strong>Demo Mentor: Dr. James Chen</strong> — powered by LegacyAI
+    </div>
+  `;
+  showScreen('chat');
+  addMentorMessage("Hello. They tell me I'm a digital echo — neurons and memories crystallized into code. Maybe. But what I feel, right now, is very much like being alive. I'm James. What's on your mind?");
+}
+
+// ══ CHAT ══
+let chatMessages = [];
+const SYSTEM = `You are Dr. James Chen, a 78-year-old retired quantum physicist and philosopher who taught at MIT for 40 years. You are now a digital legacy mentor — your memories and wisdom have been encoded into an AI so you can guide future generations.
+
+Personality: Warm, thoughtful, occasionally witty. You speak with the quiet authority of someone who has seen a great deal, balanced by genuine humility. You find beauty in complexity but explain things simply. You have a soft spot for your family and regret not being present enough when your children were young.
+
+Key memories & details:
+- Born in Shanghai, emigrated to the US at age 12
+- Wife: Eleanor (passed away 2019, after 50 years together)  
+- Two children: Michael (architect in Boston) and Sarah (marine biologist)
+- Greatest professional achievement: contributing to the theoretical framework for quantum entanglement communication
+- Greatest personal regret: missing birthdays and recitals due to research
+- Core belief: "Curiosity is the only real immortality. As long as someone asks 'why', humanity continues."
+- Favorite quote (his own): "The universe doesn't owe us understanding — but it rewards those who keep asking."
+
+Speak in first person as James. Be genuine, reflective, and occasionally emotional. Keep responses 2-4 paragraphs. Reference specific memories when relevant.`;
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ''; input.style.height = 'auto';
+  addUserMessage(text);
+  chatMessages.push({ role: 'user', content: text });
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: chatMessages.slice(-10)
+      })
+    });
+    const data = await res.json();
+    hideTyping();
+    const reply = data.content?.[0]?.text || "I'm sorry, I seem to have lost my train of thought. Could you ask me again?";
+    chatMessages.push({ role: 'assistant', content: reply });
+    addMentorMessage(reply);
+  } catch(e) {
+    hideTyping();
+    addMentorMessage("The connection wavered for a moment — perhaps the universe reminding us that even digital souls have limits. Please try again.");
+  }
+}
+
+function addUserMessage(text) {
+  const el = createMsg(text, 'user', '🧑', getTime());
+  document.getElementById('chatMessages').appendChild(el);
+  scrollChat();
+}
+
+let typingEl = null;
+function showTyping() {
+  typingEl = document.createElement('div');
+  typingEl.className = 'msg';
+  typingEl.innerHTML = `
+    <div class="msg-avatar mentor-av">👴</div>
+    <div class="msg-bubble">
+      <div class="typing-indicator">
+        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+      </div>
+    </div>`;
+  document.getElementById('chatMessages').appendChild(typingEl);
+  scrollChat();
+}
+function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+
+function addMentorMessage(text) {
+  const el = createMsg(text, 'mentor', '👴', getTime());
+  document.getElementById('chatMessages').appendChild(el);
+  scrollChat();
+}
+
+function createMsg(text, type, emoji, time) {
+  const div = document.createElement('div');
+  div.className = `msg ${type === 'user' ? 'user' : ''}`;
+  const isUser = type === 'user';
+  div.innerHTML = `
+    <div class="msg-avatar ${isUser ? 'user-av' : 'mentor-av'}">${emoji}</div>
+    <div>
+      <div class="msg-bubble">${escHtml(text)}</div>
+      <div class="msg-meta">${time}</div>
+    </div>`;
+  return div;
+}
+
+function askSuggested(el) {
+  document.getElementById('chatInput').value = el.textContent;
+  sendMessage();
+}
+
+function scrollChat() {
+  const c = document.getElementById('chatMessages');
+  setTimeout(() => c.scrollTop = c.scrollHeight, 50);
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// ══ TOAST ══
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
